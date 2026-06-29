@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic System — Complete Reference</title>
+<style>
+:root {
+  --ground:    #0B1929;
+  --surface:   #101F35;
+  --surface-2: #162A47;
+  --surface-3: #1C3458;
+  --text:      #C8D8F0;
+  --text-muted:#5E7EA0;
+  --text-dim:  #334E6E;
+  --accent:    #FF6830;
+  --accent-dim:rgba(255,104,48,.13);
+  --accent-glow:rgba(255,104,48,.25);
+  --cyan:      #14B8D4;
+  --cyan-dim:  rgba(20,184,212,.1);
+  --green:     #34D399;
+  --yellow:    #FBBF24;
+  --border:    #1C3458;
+  --border-hi: rgba(255,104,48,.35);
+
+  --mono: ui-monospace,'Cascadia Code','Fira Code',Menlo,'Courier New',monospace;
+  --sans: system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+
+  --r: 5px;
+  --r-lg: 10px;
+  --max: 1060px;
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── STICKY NAV ── */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(11,25,41,.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display:none; }
+.nav-brand {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  padding: 14px 20px 14px 0;
+  border-right: 1px solid var(--border);
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+.nav a {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 0 12px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+  flex-shrink: 0;
+}
+.nav a:hover { color: var(--text); border-bottom-color: var(--cyan); }
+
+/* ── LAYOUT WRAPPERS ── */
+.container { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+
+section { padding: 80px 0; border-bottom: 1px solid var(--border); }
+section:last-of-type { border-bottom: none; }
+
+/* ── SECTION LABELS ── */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+
+h2 {
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+  margin-bottom: 12px;
+  letter-spacing: -.01em;
+}
+h3 {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+  letter-spacing: .01em;
+}
+h4 {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+p { color: var(--text); line-height: 1.7; }
+p + p { margin-top: 10px; }
+
+.lead {
+  font-size: 17px;
+  color: var(--text);
+  line-height: 1.6;
+  max-width: 680px;
+  margin-bottom: 48px;
+}
+
+/* ── HERO ── */
+#hero {
+  padding: 80px 0 72px;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+.hero-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 22px;
+}
+.hero-title {
+  font-family: var(--mono);
+  font-size: clamp(28px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 18px;
+  letter-spacing: -.02em;
+}
+.hero-title span { color: var(--accent); }
+.hero-sub {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 580px;
+  margin-bottom: 56px;
+  line-height: 1.65;
+}
+
+/* ── PIPELINE DIAGRAM (hero visual / the aesthetic risk) ── */
+.pipeline {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 48px;
+}
+.pipeline::-webkit-scrollbar { height: 4px; }
+.pipeline::-webkit-scrollbar-track { background: var(--surface); }
+.pipeline::-webkit-scrollbar-thumb { background: var(--border); border-radius:2px; }
+
+.pnode {
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 20px;
+  position: relative;
+  opacity: 0;
+  transform: translateX(-16px);
+}
+.pnode.cmd {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.pnode.agent-group {
+  border-color: var(--border);
+  background: var(--surface);
+}
+.pnode-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.pnode.agent-group .pnode-label { color: var(--cyan); }
+.pnode-desc {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.parrow {
+  flex-shrink: 0;
+  width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+.parrow svg { fill: var(--text-dim); }
+
+/* staggered reveal */
+@keyframes slide-in {
+  to { opacity:1; transform:translateX(0); }
+}
+.pnode, .parrow {
+  animation: slide-in .4s ease forwards;
+}
+.pnode:nth-child(1)  { animation-delay: .1s; }
+.parrow:nth-child(2) { animation-delay: .25s; }
+.pnode:nth-child(3)  { animation-delay: .4s; }
+.parrow:nth-child(4) { animation-delay: .55s; }
+.pnode:nth-child(5)  { animation-delay: .7s; }
+.parrow:nth-child(6) { animation-delay: .85s; }
+.pnode:nth-child(7)  { animation-delay:1.0s; }
+.parrow:nth-child(8) { animation-delay:1.15s; }
+.pnode:nth-child(9)  { animation-delay:1.3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pnode, .parrow { animation: none; opacity: 1; transform: none; }
+}
+
+/* agent fan-out under pipeline */
+.agent-fan {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+  padding: 16px 0 0;
+}
+.agent-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 8px 12px;
+  opacity: 0;
+  animation: slide-in .35s ease forwards;
+}
+.agent-chip:nth-child(1)  { animation-delay:1.5s; }
+.agent-chip:nth-child(2)  { animation-delay:1.6s; }
+.agent-chip:nth-child(3)  { animation-delay:1.7s; }
+.agent-chip:nth-child(4)  { animation-delay:1.8s; }
+.agent-chip:nth-child(5)  { animation-delay:1.9s; }
+.agent-chip:nth-child(6)  { animation-delay:2.0s; }
+.agent-chip:nth-child(7)  { animation-delay:2.1s; }
+.agent-chip:nth-child(8)  { animation-delay:2.2s; }
+.agent-chip:nth-child(9)  { animation-delay:2.3s; }
+.agent-chip:nth-child(10) { animation-delay:2.4s; }
+@media (prefers-reduced-motion: reduce) {
+  .agent-chip { animation:none; opacity:1; }
+}
+
+.agent-chip-name {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cyan);
+  margin-bottom: 2px;
+}
+.agent-chip-role {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 24px;
+}
+.card + .card { margin-top: 12px; }
+.card-accent {
+  border-color: var(--border-hi);
+  background: var(--accent-dim);
+}
+
+/* ── GRID LAYOUTS ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 720px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* ── STEP LIST ── */
+.steps { display: flex; flex-direction: column; gap: 0; }
+.step {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 0 20px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.step:last-child { border-bottom: none; }
+.step-num {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  padding-top: 3px;
+}
+.step-body h3 { margin-bottom: 6px; }
+.step-body p { color: var(--text-muted); font-size: 14px; }
+.step-body p strong { color: var(--text); font-weight: 600; }
+
+/* ── CODE BLOCKS ── */
+pre, code {
+  font-family: var(--mono);
+}
+code {
+  font-size: 12.5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  color: var(--cyan);
+}
+pre {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px 24px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text);
+  overflow-x: auto;
+}
+pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.pre-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+/* comment colors in pre */
+.c-kw  { color: var(--cyan); }
+.c-str { color: var(--green); }
+.c-cmt { color: var(--text-dim); }
+.c-acc { color: var(--accent); }
+.c-yl  { color: var(--yellow); }
+
+/* ── COMMAND BLOCKS ── */
+.cmd-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.cmd-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.cmd-name {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.cmd-sig {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.cmd-body { padding: 20px; }
+.cmd-body p { font-size: 14px; color: var(--text-muted); margin-bottom: 14px; }
+.cmd-body p strong { color: var(--text); }
+.io-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+@media (max-width: 600px) { .io-row { grid-template-columns: 1fr; } }
+.io-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+}
+.io-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.io-label.in  { color: var(--cyan); }
+.io-label.out { color: var(--green); }
+.io-box ul {
+  list-style: none;
+  padding: 0;
+}
+.io-box li {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+  padding-left: 12px;
+  position: relative;
+}
+.io-box li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: var(--text-dim);
+}
+
+/* ── AGENTS TABLE ── */
+.agents-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.agents-table th {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.agents-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.4;
+}
+.agents-table tr:last-child td { border-bottom: none; }
+.agents-table tr:hover td { background: var(--surface); }
+.agent-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+.agent-cat {
+  font-family: var(--mono);
+  font-size: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2px 6px;
+  color: var(--text-muted);
+  display: inline-block;
+  white-space: nowrap;
+}
+.agent-cat.infra    { border-color: var(--cyan);   color: var(--cyan);  background: var(--cyan-dim); }
+.agent-cat.frontend { border-color: #A78BFA;        color: #A78BFA;      background: rgba(167,139,250,.1); }
+.agent-cat.backend  { border-color: var(--green);   color: var(--green); background: rgba(52,211,153,.08); }
+.agent-cat.devops   { border-color: var(--yellow);  color: var(--yellow);background: rgba(251,191,36,.08); }
+.agent-cat.quality  { border-color: var(--accent);  color: var(--accent);background: var(--accent-dim); }
+.skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.skill-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2px 6px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* ── GATES ── */
+.gate-tier {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 24px;
+}
+.gate-tier + .gate-tier { margin-top: 14px; }
+.gate-tier-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.gate-tier-label.fast  { color: var(--green); background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.25); }
+.gate-tier-label.final { color: var(--accent); background: var(--accent-dim); border: 1px solid var(--border-hi); }
+.gate-list { list-style: none; padding: 0; margin: 16px 0 0; }
+.gate-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.gate-list li:last-child { border-bottom: none; }
+.gate-cmd {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--cyan);
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 200px;
+}
+.gate-note { color: var(--text-muted); font-size: 13px; }
+
+/* ── SCENARIO CARDS ── */
+.scenario {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.scenario-head {
+  padding: 18px 24px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scenario-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.scenario-icon.new    { background: var(--accent-dim); border: 1px solid var(--border-hi); }
+.scenario-icon.adopt  { background: var(--cyan-dim);   border: 1px solid rgba(20,184,212,.3); }
+.scenario-title {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.scenario-body { padding: 20px 24px; }
+.scenario-steps { list-style: none; padding: 0; margin: 0; counter-reset: sc; }
+.scenario-steps li {
+  counter-increment: sc;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.scenario-steps li:last-child { border-bottom: none; }
+.scenario-steps li::before {
+  content: counter(sc, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 26px;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+.scenario-steps li strong { color: var(--text); font-weight: 600; }
+
+/* ── SKILLS TABLE ── */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.skill-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+}
+.skill-card-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.skill-card-trigger {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+.skill-card-owner {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+/* ── STACK TABLE ── */
+.stack-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.stack-table th {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.stack-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.stack-table tr:last-child td { border-bottom: none; }
+.stack-table tr:hover td { background: var(--surface); }
+.st-key   { font-family: var(--mono); font-size: 12px; color: var(--cyan); white-space: nowrap; }
+.st-val   { font-family: var(--mono); font-size: 12px; color: var(--text); }
+.st-note  { font-size: 12px; color: var(--text-muted); }
+
+/* ── REAL EXAMPLE (STATE.md trace) ── */
+.task-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 130px 90px;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  align-items: center;
+}
+.task-row:last-child { border-bottom: none; }
+.task-row > * { padding: 10px 12px; }
+.task-id { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+.task-desc { color: var(--text-muted); line-height: 1.4; }
+.task-agent { font-family: var(--mono); font-size: 11px; color: var(--cyan); }
+.task-status {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-align: right;
+}
+.status-done     { color: var(--green); }
+.status-deferred { color: var(--yellow); }
+.status-blocked  { color: var(--accent); }
+
+/* ── CALLOUT ── */
+.callout {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-dim);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  margin: 18px 0;
+}
+.callout strong { color: var(--text); font-weight: 600; }
+.callout.cyan {
+  border-left-color: var(--cyan);
+  background: var(--cyan-dim);
+}
+
+/* ── INLINE TAG ── */
+.tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 6px;
+  color: var(--text-muted);
+}
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+/* ── BREADCRUMB / FLOW INLINE ── */
+.flow-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.flow-pill {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+.flow-pill.cmd   { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--border-hi); }
+.flow-pill.agent { background: var(--cyan-dim);   color: var(--cyan);   border: 1px solid rgba(20,184,212,.3); }
+.flow-pill.gate  { background: rgba(52,211,153,.08); color: var(--green); border: 1px solid rgba(52,211,153,.25); }
+.flow-arrow { color: var(--text-dim); font-size: 14px; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 36px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.footer-brand {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.footer-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: right;
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" role="navigation" aria-label="Page sections">
+  <div class="nav-brand">agentic-system</div>
+  <a href="#what">What It Is</a>
+  <a href="#startup">Session Startup</a>
+  <a href="#commands">Commands</a>
+  <a href="#flow">Request Flow</a>
+  <a href="#agents">Agents</a>
+  <a href="#skills">Skills</a>
+  <a href="#gates">Quality Gates</a>
+  <a href="#scenarios">Scenarios</a>
+  <a href="#stack">Stack & Conventions</a>
+  <a href="#structure">File Structure</a>
+  <a href="#example">Live Example</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-label">spec-driven · multi-agent · production-ready</div>
+    <h1 class="hero-title">Type a prompt.<br><span>Get production code.</span></h1>
+    <p class="hero-sub">A 15-agent build system that runs inside Claude Code. Write a feature idea in plain English — the system turns it into a routed task board, builds the code, then gates every output before marking it done. Nothing manual in between.</p>
+
+    <!-- THE PIPELINE (aesthetic risk: this IS the hero, not a stat widget) -->
+    <div class="pipeline" role="img" aria-label="Command pipeline: spec to implement">
+      <div class="pnode cmd">
+        <div class="pnode-label">/spec</div>
+        <div class="pnode-desc">idea → structured<br>specs/&lt;slug&gt;.md</div>
+      </div>
+      <div class="parrow">
+        <svg width="20" height="12" viewBox="0 0 20 12"><path d="M14 0l6 6-6 6V7H0V5h14V0z"/></svg>
+      </div>
+      <div class="pnode cmd">
+        <div class="pnode-label">/plan</div>
+        <div class="pnode-desc">spec → task board<br>written to STATE.md</div>
+      </div>
+      <div class="parrow">
+        <svg width="20" height="12" viewBox="0 0 20 12"><path d="M14 0l6 6-6 6V7H0V5h14V0z"/></svg>
+      </div>
+      <div class="pnode cmd">
+        <div class="pnode-label">/implement</div>
+        <div class="pnode-desc">pm-agent drains<br>board → agents</div>
+      </div>
+      <div class="parrow">
+        <svg width="20" height="12" viewBox="0 0 20 12"><path d="M14 0l6 6-6 6V7H0V5h14V0z"/></svg>
+      </div>
+      <div class="pnode agent-group">
+        <div class="pnode-label">specialist agents</div>
+        <div class="pnode-desc">scaffold · db · api · auth<br>ui · test · docker · docs</div>
+      </div>
+      <div class="parrow">
+        <svg width="20" height="12" viewBox="0 0 20 12"><path d="M14 0l6 6-6 6V7H0V5h14V0z"/></svg>
+      </div>
+      <div class="pnode agent-group">
+        <div class="pnode-label">quality gates</div>
+        <div class="pnode-desc">sonar-agent checks<br>DONE or BOUNCE</div>
+      </div>
+    </div>
+
+    <!-- AGENT FAN-OUT -->
+    <div class="pre-label">10 specialist agents routed by task type</div>
+    <div class="agent-fan">
+      <div class="agent-chip"><div class="agent-chip-name">scaffold-agent</div><div class="agent-chip-role">folder structure, entry files, git init</div></div>
+      <div class="agent-chip"><div class="agent-chip-name">tooling-agent</div><div class="agent-chip-role">ESLint, Prettier, Husky, commitlint</div></div>
+      <div class="agent-chip"><div class="agent-chip-name">db-agent</div><div class="agent-chip-role">Prisma schema, migrations, seeds</div></div>
+      <div class="agent-chip"><div class="agent-chip-name">api-generator-agent</div><div class="agent-chip-role">routes → controllers → services → repos</div></div>
+      <div class="agent-chip"><div class="agent-chip-name">auth-agent</div><div class="agent-chip-role">JWT / session, auth guards, roles</div></div>
+      <div class="agent-chip"><div class="agent-chip-name">ui-builder-agent</div><div class="agent-chip-role">React pages, components, API wiring</div></div>
+      <div class="agent-chip"><div class="agent-chip-name">test-agent</div><div class="agent-chip-role">Vitest, Supertest, Cypress, ephemeral DB</div></div>
+      <div class="agent-chip"><div class="agent-chip-name">docker-agent</div><div class="agent-chip-role">Dockerfile, compose, healthchecks</div></div>
+      <div class="agent-chip"><div class="agent-chip-name">docs-agent</div><div class="agent-chip-role">README, ARCHITECTURE, CONTRIBUTING</div></div>
+      <div class="agent-chip"><div class="agent-chip-name">deploy-agent</div><div class="agent-chip-role">CI, env vars, Vercel, health checks</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IT IS -->
+<section id="what">
+  <div class="container">
+    <div class="eyebrow">What It Is</div>
+    <h2>A spec-driven build system, not a chatbot</h2>
+    <p class="lead">You describe a feature. The system decomposes it, routes each piece to the right specialist agent, and gates every output before marking it done. The difference from a typical AI coding session is structure: every output is tracked, every task has an owner, nothing ships unreviewed.</p>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>Spec-first</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-top:6px;">Every build starts with a structured spec file at <code>specs/&lt;slug&gt;.md</code>. Goal, constraints, API surface, DB changes, UI changes, and test cases — all captured before a line of code is written. This is the source of truth the orchestrator reads to build the task board.</p>
+      </div>
+      <div class="card">
+        <h3>Routed and tracked</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-top:6px;">The orchestrator decomposes the spec into atomic, single-agent tasks and writes them to <code>STATE.md</code> as <code>pending</code>. Each task knows its owner agent, its dependencies, and its done-when condition. Status moves <code>pending → in-progress → done</code> (or <code>blocked</code>).</p>
+      </div>
+      <div class="card">
+        <h3>Gated exit</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-top:6px;">No task is marked <code>done</code> until it passes the quality gate. <code>sonar-agent</code> runs a two-tier check (type-check + tests per task; full lint/format/sonar once at the end). A blocker bounces the task back to the owning agent — it fixes and resubmits before the loop continues.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="grid-2" style="margin-top:0;">
+      <div>
+        <h4 style="margin-bottom:12px;">Control plane (never moves)</h4>
+        <pre><code><span class="c-cmt"># stays next to .claude/ at the repo root</span>
+.claude/          <span class="c-cmt"># agents, skills, commands, hooks</span>
+.agentic/         <span class="c-cmt"># project.yaml, PROJECT-MAP.md</span>
+STATE.md          <span class="c-cmt"># task board</span>
+specs/            <span class="c-cmt"># spec files</span></code></pre>
+      </div>
+      <div>
+        <h4 style="margin-bottom:12px;">Generated app (build root, moveable)</h4>
+        <pre><code><span class="c-cmt"># written under build.root (default: .)</span>
+server/           <span class="c-cmt"># Express + TS backend</span>
+client/           <span class="c-cmt"># React + Vite frontend</span>
+<span class="c-cmt"># each has its OWN package.json — no shared/</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SESSION STARTUP -->
+<section id="startup">
+  <div class="container">
+    <div class="eyebrow">Session Startup</div>
+    <h2>Four things that happen before any work</h2>
+    <p style="color:var(--text-muted);max-width:620px;margin-bottom:40px;font-size:14px;">Claude Code reads <code>CLAUDE.md</code> first on every session. These four steps run automatically — they're not commands you type.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <h3>Load the manifest — <code>.agentic/project.yaml</code></h3>
+          <p>The single source of truth for stack, paths, quality gates, and conventions. All agents and skills read from it — no hardcoded choices anywhere else. <strong>Stack precedence:</strong> if your prompt names a stack (framework, database, language), that wins. Otherwise the manifest defaults apply: Node.js + TypeScript + Express REST + PostgreSQL + Prisma + React + Vite + Tailwind.</p>
+          <div class="callout" style="margin-top:14px;">
+            <strong>Build root resolution order:</strong> (1) a path named in the prompt/spec, e.g. "build it in ./my-app" → (2) <code>build.root</code> from project.yaml. Generated code lives under the build root; the control plane always stays next to this manifest.
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <h3>Load project context</h3>
+          <p>Three cases — handled automatically by the SessionStart hook:</p>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;">
+            <div class="card">
+              <div style="font-family:var(--mono);font-size:11px;color:var(--green);margin-bottom:6px;">CASE A — context exists</div>
+              <p style="font-size:13px;color:var(--text-muted);">A <code>.agentic/PROJECT-MAP.md</code> and/or built <code>code-review-graph</code> is present. <strong>Agents must scope before they read:</strong> call <code>get_impact_radius</code> or <code>get_minimal_context</code> on the MCP graph to get the affected file set, then open only those files. This is where ≈82× token reduction happens — no blanket tree reads.</p>
+            </div>
+            <div class="card">
+              <div style="font-family:var(--mono);font-size:11px;color:var(--yellow);margin-bottom:6px;">CASE B — existing project, no .claude/</div>
+              <p style="font-size:13px;color:var(--text-muted);">The <code>context-mapper</code> agent detects the <strong>real</strong> stack from manifests (package.json, go.mod, schema.prisma, etc.), writes <code>project.yaml</code> from what actually exists (never imposes defaults), and builds the PROJECT-MAP + graph. Source files are never touched.</p>
+            </div>
+            <div class="card">
+              <div style="font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:6px;">CASE C — new project</div>
+              <p style="font-size:13px;color:var(--text-muted);"><code>context-mapper</code> builds the map and graph as part of the scaffold phase. <code>scaffold-agent</code> runs <code>bootstrap-project.sh</code> which does: <code>git init</code> → strips <code>.gitkeep</code> + prunes empty dirs → writes lean <code>.claude/</code> → registers and builds the <code>code-review-graph</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <h3>Check the board — <code>STATE.md</code></h3>
+          <p>The task board is read on every session. <strong>Resume in-progress work before starting anything new.</strong> If tasks are <code>in-progress</code>, pick up from there. If a previous run ended with <code>blocked</code> tasks, investigate before adding new work. If the board is empty, you're starting fresh — run <code>/spec</code> to create the first spec.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-body">
+          <h3>Honor the gates</h3>
+          <p>No code task is <code>done</code> until it passes <code>post-change-review</code>. The quality bar applies to every agent output, every time — not just at the end. Sonar-agent is read-only by design: it can only return a verdict, never quietly patch a problem it should have bounced.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMANDS -->
+<section id="commands">
+  <div class="container">
+    <div class="eyebrow">Command Reference</div>
+    <h2>Five commands, one main loop</h2>
+    <p style="color:var(--text-muted);max-width:640px;margin-bottom:36px;font-size:14px;">The primary workflow is <code>/spec → /plan → /implement</code>. <code>/tasks</code> is a read-only view; <code>/run</code> is the direct escape hatch for one-off work.</p>
+
+    <!-- /spec -->
+    <div class="cmd-block">
+      <div class="cmd-header">
+        <div class="cmd-name">/spec</div>
+        <div class="cmd-sig">&lt;feature description&gt;</div>
+      </div>
+      <div class="cmd-body">
+        <p><strong>Turns a free-text idea into a structured, buildable spec file.</strong> No code is written. The spec lives at <code>specs/&lt;slug&gt;.md</code> where the slug is a kebab-case summary of the feature.</p>
+        <p>If a decision can't be inferred from <code>project.yaml</code> or existing code, the orchestrator asks the user <em>once</em> with concrete options, then proceeds with a stated assumption. It never stalls in a loop of clarifying questions.</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label in">Input</div>
+            <ul>
+              <li>Free-text feature description</li>
+              <li>project.yaml for stack + conventions</li>
+              <li>Existing code (for adopt mode)</li>
+            </ul>
+          </div>
+          <div class="io-box">
+            <div class="io-label out">Output — specs/&lt;slug&gt;.md</div>
+            <ul>
+              <li>Goal — one user-facing sentence</li>
+              <li>Constraints — perf, security, scope</li>
+              <li>API surface — methods, paths, auth</li>
+              <li>DB changes — models, migrations</li>
+              <li>UI changes — pages, states handled</li>
+              <li>Test cases — happy + edge + auth denials</li>
+              <li>Agents this will touch</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- /plan -->
+    <div class="cmd-block">
+      <div class="cmd-header">
+        <div class="cmd-name">/plan</div>
+        <div class="cmd-sig">[optional: spec slug]</div>
+      </div>
+      <div class="cmd-body">
+        <p><strong>Reads the latest spec and writes an atomic, routed task board to STATE.md.</strong> No agents are dispatched; no code is written. This is pure planning — review the board before running anything.</p>
+        <p>Tasks are decomposed to the smallest unit that one agent can complete. Dependencies are sequenced: schema first, then API, then auth and UI in parallel, then tests, then deploy. Each task in STATE.md carries: <code>id</code>, <code>agent</code>, <code>deps</code>, <code>done-when</code>, and the source spec path.</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label in">Input</div>
+            <ul>
+              <li>Latest file in specs/ (or named slug)</li>
+              <li>Current STATE.md (to avoid conflicts)</li>
+              <li>project.yaml for routing table</li>
+            </ul>
+          </div>
+          <div class="io-box">
+            <div class="io-label out">Output — STATE.md tasks</div>
+            <ul>
+              <li>All tasks written as `pending`</li>
+              <li>Dependency graph (T1 → T2 → T3…)</li>
+              <li>Board printed for user review</li>
+              <li>No code, no agent dispatch</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- /implement -->
+    <div class="cmd-block">
+      <div class="cmd-header">
+        <div class="cmd-name">/implement</div>
+        <div class="cmd-sig">[optional: task id, e.g. T3]</div>
+      </div>
+      <div class="cmd-body">
+        <p><strong>Get-shit-done mode.</strong> pm-agent drives the board to completion. It keeps picking the next ready task (deps all done) and dispatching it to the owning agent until the board is green or only blocked tasks remain. <em>You don't re-invoke per task.</em></p>
+        <p>Each task runs on a <code>feat/&lt;slug&gt;</code> branch. After each task: the per-task gate runs (typecheck + tests). After all tasks: the final gate runs once (lint → format → typecheck → test → sonar + security). At the end, pm-agent reports the result and asks what's next — commits and PRs are suggested, never automatic.</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label in">Loop condition</div>
+            <ul>
+              <li>While STATE.md has a pending task whose deps are done</li>
+              <li>Pick next task → flip to in-progress</li>
+              <li>Dispatch owning agent (loads its skill)</li>
+              <li>Run per-task gate</li>
+              <li>DONE → mark done | BOUNCE → re-dispatch once, then blocked</li>
+            </ul>
+          </div>
+          <div class="io-box">
+            <div class="io-label out">End-of-run</div>
+            <ul>
+              <li>Final lint + format pass (once)</li>
+              <li>Full typecheck + test + sonar</li>
+              <li>Tier-2 verify (boot + ephemeral DB)</li>
+              <li>STATUS report + recommended next steps</li>
+              <li>Interactive ask — waits for user choice</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout cyan" style="margin-top:14px;">
+          <strong>Tier-2 verification:</strong> test-agent spins an ephemeral Postgres, runs <code>prisma migrate deploy</code>, boots the app, hits <code>/api/health</code> + one real write→read, then tears it down. This proves the app <em>runs</em>, not just that mocked tests pass. If Docker or a DB isn't available, it marks the task DEFERRED and asks the user to run <code>npm run verify</code> manually.
+        </div>
+      </div>
+    </div>
+
+    <!-- /tasks -->
+    <div class="cmd-block">
+      <div class="cmd-header">
+        <div class="cmd-name">/tasks</div>
+        <div class="cmd-sig">[optional: filter]</div>
+      </div>
+      <div class="cmd-body">
+        <p><strong>Read-only view of STATE.md.</strong> Shows the current board (pending / in-progress / done / blocked) with dependency order. No side effects — safe to run at any point to check progress.</p>
+      </div>
+    </div>
+
+    <!-- /run -->
+    <div class="cmd-block">
+      <div class="cmd-header">
+        <div class="cmd-name">/run</div>
+        <div class="cmd-sig">agent:&lt;name&gt; &lt;instruction&gt; | skill:&lt;name&gt; &lt;context&gt;</div>
+      </div>
+      <div class="cmd-body">
+        <p><strong>Target one agent or skill directly, bypassing the orchestrator.</strong> No spec, no plan, no STATE.md task written. For one-off targeted work: regenerate a route, fix a test, apply a skill to a file. The quality gate still runs — <code>/run</code> skips the spec, not the gate.</p>
+        <div class="io-row">
+          <div class="io-box">
+            <div class="io-label in">agent: form</div>
+            <ul>
+              <li>/run agent:api-generator-agent create POST /users route</li>
+              <li>/run agent:db-agent add index on User.email</li>
+              <li>/run agent:test-agent add edge cases for auth service</li>
+            </ul>
+          </div>
+          <div class="io-box">
+            <div class="io-label in">skill: form</div>
+            <ul>
+              <li>/run skill:ts-strict check src/api/users.ts</li>
+              <li>/run skill:security-scan check auth middleware</li>
+              <li>/run skill:db-schema review schema.prisma</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REQUEST FLOW -->
+<section id="flow">
+  <div class="container">
+    <div class="eyebrow">Request Flow</div>
+    <h2>What happens after you type a prompt</h2>
+
+    <div class="flow-inline">
+      <span class="flow-pill cmd">/spec</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-pill agent">orchestrator-agent</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-pill cmd">/plan</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-pill agent">pm-agent</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-pill cmd">/implement</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-pill agent">specialist agents</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-pill gate">sonar + security gate</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-pill gate">done</span>
+    </div>
+
+    <div style="margin-top:28px;display:flex;flex-direction:column;gap:12px;">
+      <div class="card">
+        <h3>orchestrator-agent — decomposes, routes, sequences</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-top:8px;">The entry point for any multi-step request. It reads <code>project.yaml</code> and <code>STATE.md</code>, decomposes the spec into the smallest single-agent tasks, assigns each to its owner, and sequences by dependency. For changes on an existing project, it calls <code>get_impact_radius</code> on the code-review-graph MCP first — decomposing tasks only to the affected files. It writes no feature code.</p>
+        <div style="margin-top:12px;">
+          <div class="pre-label">New project task sequence (typical)</div>
+          <pre><code>T0  scaffold (folder structure, apps, scripts)    → scaffold-agent
+T0b tooling  (ESLint, Prettier, Husky)             → tooling-agent      (needs T0)
+T0c docker   (Dockerfile.dev + compose)            → docker-agent       (needs T0)
+T0d docs     (README, ARCHITECTURE, CONTRIBUTING)  → docs-agent         (needs T0)
+T1  schema   (Prisma models + migration)            → db-agent
+T2  api      (routes → controllers → services)     → api-generator-agent (needs T1)
+T3  auth     (JWT guards, role middleware)          → auth-agent         (needs T2)
+T4  ui       (pages, components, API wiring)        → ui-builder-agent   (needs T2)
+T5  tests    (unit + API integration + E2E)         → test-agent         (needs T2, T4)
+T6  deploy   (env, health, CI)                      → deploy-agent       (needs all)</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>pm-agent — drives to done</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-top:8px;">The project manager. It owns the goal and keeps going until the board is green or only blocked tasks remain. On a bounce, it re-dispatches the owning agent once with the finding — if it still fails, it marks the task <code>blocked</code> and continues with the next ready task. It never lets one stuck task halt the whole run. Commits and PRs are suggested, never automatic.</p>
+      </div>
+
+      <div class="card">
+        <h3>sonar-agent — read-only quality gate</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-top:8px;">After every code-producing task, sonar-agent runs the two-tier gate (details in the Quality Gates section). It can only return a verdict — no Write or Edit tools, by design. A blocker bounces the task; a nit is noted but doesn't block. Only <code>verdict: DONE</code> lets the orchestrator mark the task done.</p>
+      </div>
+
+      <div class="card">
+        <h3>security-agent — reads the diff, blocks on criticals</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-top:8px;">Runs alongside sonar-agent in the pre-push phase, especially when auth, input handling, or dependencies changed. Checks: <code>npm audit</code> (deps), secrets grep, input/injection, authz/IDOR, cookies/CORS/headers, optional <code>semgrep</code>. Critical findings (secret in code, missing auth guard, high CVE) block and bounce to the owning agent. Warnings and info are noted for follow-up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENTS -->
+<section id="agents">
+  <div class="container">
+    <div class="eyebrow">Agents</div>
+    <h2>15 agents — who does what</h2>
+    <p style="color:var(--text-muted);max-width:640px;margin-bottom:28px;font-size:14px;">Each agent declares its category, trigger, skills, and input/output contract. The orchestrator reads these to route — no hardcoding. Agents that are read-only (sonar, security) have no Write or Edit tools by design.</p>
+
+    <div style="overflow-x:auto;">
+      <table class="agents-table">
+        <thead>
+          <tr>
+            <th>Agent</th>
+            <th>Category</th>
+            <th>Owns</th>
+            <th>Skills loaded</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="agent-name">context-mapper</div></td>
+            <td><span class="agent-cat infra">infra</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">Whole-project context — code-review-graph + PROJECT-MAP.md. Adopts existing projects by detecting real stack. Runs automatically (no user command).</td>
+            <td><div class="skills-list"><span class="skill-tag">project-context</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">orchestrator-agent</div></td>
+            <td><span class="agent-cat infra">infra</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">Decomposition, routing, STATE.md. Entry point for any multi-step request. Writes no feature code.</td>
+            <td><div class="skills-list"><span class="skill-tag">—</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">pm-agent</div></td>
+            <td><span class="agent-cat infra">infra</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">The goal. Drives /implement to completion, tracks progress, decides when the goal is met, recommends what's next. Writes no feature code.</td>
+            <td><div class="skills-list"><span class="skill-tag">—</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">scaffold-agent</div></td>
+            <td><span class="agent-cat infra">infra</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">Folder structure, independent client/ + server/ apps, package.json, tsconfig, entry files, scripts, .env.example, git init, bootstrap-project.sh.</td>
+            <td><div class="skills-list"><span class="skill-tag">scaffolding</span><span class="skill-tag">ts-strict</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">tooling-agent</div></td>
+            <td><span class="agent-cat infra">infra</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">ESLint, Prettier, Husky pre-commit hooks, lint-staged, commitlint (Conventional Commits), EditorConfig.</td>
+            <td><div class="skills-list"><span class="skill-tag">dev-tooling</span><span class="skill-tag">ts-strict</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">db-agent</div></td>
+            <td><span class="agent-cat backend">backend</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">Prisma schema design, migrations, ORM models, seeds, indexes. PostgreSQL by default.</td>
+            <td><div class="skills-list"><span class="skill-tag">db-schema</span><span class="skill-tag">ts-strict</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">api-generator-agent</div></td>
+            <td><span class="agent-cat backend">backend</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">Express routes → controllers → services → repositories. Zod input validation. Standard error shape <code>&#123; code, message, details? &#125;</code>.</td>
+            <td><div class="skills-list"><span class="skill-tag">api-creation</span><span class="skill-tag">ts-strict</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">auth-agent</div></td>
+            <td><span class="agent-cat backend">backend</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">Authentication and authorization — JWT / session setup, auth middleware, role-based guards, IDOR protection.</td>
+            <td><div class="skills-list"><span class="skill-tag">auth-patterns</span><span class="skill-tag">ts-strict</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">ui-builder-agent</div></td>
+            <td><span class="agent-cat frontend">frontend</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">React + Vite pages, components, routing, state (Zustand), Tailwind styling, axios API client wiring. Loading/error/empty/success states.</td>
+            <td><div class="skills-list"><span class="skill-tag">ui-integration</span><span class="skill-tag">ts-strict</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">test-agent</div></td>
+            <td><span class="agent-cat quality">quality</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">Vitest unit tests, Supertest API integration, Cypress E2E. Tier-2 verification: ephemeral Postgres + boot + real request. Coverage ≥ 80%.</td>
+            <td><div class="skills-list"><span class="skill-tag">testing</span><span class="skill-tag">verification</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">docker-agent</div></td>
+            <td><span class="agent-cat devops">devops</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">Multi-stage Dockerfiles (dev/stage/prod), Dockerfile.dev, docker-compose for dev + staging, .dockerignore, healthchecks, local Postgres.</td>
+            <td><div class="skills-list"><span class="skill-tag">docker-infra</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">deploy-agent</div></td>
+            <td><span class="agent-cat devops">devops</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">CI config (GitHub Actions), env vars, health checks, migrations-in-CI, deploy pipeline to Vercel. Preview + production environments.</td>
+            <td><div class="skills-list"><span class="skill-tag">deployment</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">docs-agent</div></td>
+            <td><span class="agent-cat quality">quality</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);">README.md, ARCHITECTURE.md, CONTRIBUTING.md, ADRs, changelog, PR/issue templates.</td>
+            <td><div class="skills-list"><span class="skill-tag">documentation</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">sonar-agent</div></td>
+            <td><span class="agent-cat quality">quality</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);"><strong style="color:var(--text)">Read-only.</strong> The quality gate. Runs after every task. Lint, type-check, Sonar scan, test suite, and a manual correctness/security/contract review. Returns DONE or BOUNCE.</td>
+            <td><div class="skills-list"><span class="skill-tag">post-change-review</span><span class="skill-tag">ts-strict</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="agent-name">security-agent</div></td>
+            <td><span class="agent-cat quality">quality</span></td>
+            <td style="font-size:12.5px;color:var(--text-muted);"><strong style="color:var(--text)">Read-only.</strong> Security review in the pre-push phase. Dependency audit, secrets detection, OWASP/input checks, auth/IDOR, headers/CORS, optional SAST. Blocks on criticals.</td>
+            <td><div class="skills-list"><span class="skill-tag">security-scan</span><span class="skill-tag">auth-patterns</span></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="eyebrow">Skills</div>
+    <h2>14 skills — how the work gets done</h2>
+    <p style="color:var(--text-muted);max-width:640px;margin-bottom:28px;font-size:14px;">Reusable execution knowledge. <strong style="color:var(--text)">Load a skill only when the task matches its trigger</strong> — never read all skills up front. Each agent loads just the skill(s) it owns, when its task type comes up. This is a key token-saving rule.</p>
+
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-card-name">project-context</div>
+        <div class="skill-card-trigger">Session start, orienting, adopting an existing repo. Builds and maintains PROJECT-MAP.md. Defines the "use graph before editing" rule.</div>
+        <div class="skill-card-owner">owner: context-mapper</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">scaffolding</div>
+        <div class="skill-card-trigger">First-time project/app setup, new package. Defines the independent client/ + server/ layout, what to create and what NOT to pre-create.</div>
+        <div class="skill-card-owner">owner: scaffold-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">dev-tooling</div>
+        <div class="skill-card-trigger">Setting up ESLint, Prettier, Husky (setup phase — not per task).</div>
+        <div class="skill-card-owner">owner: tooling-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">docker-infra</div>
+        <div class="skill-card-trigger">Any Dockerfile, docker-compose, or local infrastructure work.</div>
+        <div class="skill-card-owner">owner: docker-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">documentation</div>
+        <div class="skill-card-trigger">README, ARCHITECTURE, CONTRIBUTING, ADRs, changelog.</div>
+        <div class="skill-card-owner">owner: docs-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">db-schema</div>
+        <div class="skill-card-trigger">Any model, migration, or seed change. Defines Prisma schema conventions and migration safety rules.</div>
+        <div class="skill-card-owner">owner: db-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">api-creation</div>
+        <div class="skill-card-trigger">Any endpoint — route, controller, service, repository. Defines the layered Express architecture.</div>
+        <div class="skill-card-owner">owner: api-generator-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">auth-patterns</div>
+        <div class="skill-card-trigger">Auth, guards, sessions/JWT. Also referenced by security-agent during the security scan.</div>
+        <div class="skill-card-owner">owner: auth-agent · security-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">ui-integration</div>
+        <div class="skill-card-trigger">Any page, component, or client↔API wiring task.</div>
+        <div class="skill-card-owner">owner: ui-builder-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">testing</div>
+        <div class="skill-card-trigger">Writing or extending hermetic tests (Tier 1: unit + API integration + E2E, all mocked).</div>
+        <div class="skill-card-owner">owner: test-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">verification</div>
+        <div class="skill-card-trigger">Proving the app RUNS (Tier 2): boot + ephemeral DB + real request. Separate from mocked tests.</div>
+        <div class="skill-card-owner">owner: test-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">deployment</div>
+        <div class="skill-card-trigger">CI, env, health checks, release pipeline.</div>
+        <div class="skill-card-owner">owner: deploy-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">security-scan</div>
+        <div class="skill-card-trigger">Pre-push security pass, or when auth/input/deps changed. Checks deps, secrets, injection, authz, headers.</div>
+        <div class="skill-card-owner">owner: security-agent</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">ts-strict</div>
+        <div class="skill-card-trigger">Any TypeScript file — keep strict mode rules in mind. Don't re-read on each task; it's ambient knowledge for all code agents.</div>
+        <div class="skill-card-owner">owner: all code agents</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-card-name">post-change-review</div>
+        <div class="skill-card-trigger">The gate itself — runs after every agent output before a task is marked done. Defines both tiers.</div>
+        <div class="skill-card-owner">owner: sonar-agent</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUALITY GATES -->
+<section id="gates">
+  <div class="container">
+    <div class="eyebrow">Quality Gates</div>
+    <h2>Two tiers — fast check per task, full check at the end</h2>
+    <p style="color:var(--text-muted);max-width:640px;margin-bottom:28px;font-size:14px;">ESLint and Prettier run only in the final pass — not after every task. This keeps the per-task loop fast. Any failure stops the chain; the task bounces back to the owning agent.</p>
+
+    <div class="gate-tier">
+      <span class="gate-tier-label fast">Per-task gate — runs after EVERY task</span>
+      <p style="font-size:13.5px;color:var(--text-muted);">Fast. Catches breakage early. Runs inside the /implement loop after each agent finishes. No lint or format here — those are slow and run only once.</p>
+      <ul class="gate-list">
+        <li>
+          <span class="gate-cmd">npx tsc --noEmit</span>
+          <span class="gate-note">Type-checks the code the task touched. TS strict mode required — no <code>any</code>, no casts to silence.</span>
+        </li>
+        <li>
+          <span class="gate-cmd">npm run test:coverage</span>
+          <span class="gate-note">Runs the task's tests. Coverage must be ≥ 80% on the affected code. A task without tests covering its behavior is not done.</span>
+        </li>
+        <li>
+          <span class="gate-cmd">security scan (conditional)</span>
+          <span class="gate-note">Runs if the task touched auth, input handling, or dependencies. Secrets grep + authz check + npm audit for new deps.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="gate-tier" style="margin-top:14px;">
+      <span class="gate-tier-label final">Final gate — runs ONCE at the end of /implement</span>
+      <p style="font-size:13.5px;color:var(--text-muted);">Runs across both <code>client/</code> and <code>server/</code> after all tasks are done. Stops at first failure.</p>
+      <ul class="gate-list">
+        <li>
+          <span class="gate-cmd">npm run lint -- --fix</span>
+          <span class="gate-note">ESLint with auto-fix across the whole codebase. <code>--max-warnings=0</code> — warnings are errors.</span>
+        </li>
+        <li>
+          <span class="gate-cmd">npm run format</span>
+          <span class="gate-note">Prettier <code>--write</code> across the whole codebase (FE + BE). Run after lint so lint's auto-fixes are formatted.</span>
+        </li>
+        <li>
+          <span class="gate-cmd">npx tsc --noEmit</span>
+          <span class="gate-note">Full typecheck of the entire codebase, not just the touched files.</span>
+        </li>
+        <li>
+          <span class="gate-cmd">npm run test:coverage</span>
+          <span class="gate-note">Full test suite. Coverage floor: 80% across both apps. Vitest (unit) + Supertest (API) + Cypress (E2E).</span>
+        </li>
+        <li>
+          <span class="gate-cmd">npm run sonar</span>
+          <span class="gate-note">SonarQube static analysis — ingests the coverage report. Checks code smells, duplication, complexity.</span>
+        </li>
+        <li>
+          <span class="gate-cmd">npm audit (security-agent)</span>
+          <span class="gate-note">Dependency vulnerability audit. Critical CVEs block. High-severity are flagged for review. Dev-only dependencies get a pass.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="callout" style="margin-top:18px;">
+      <strong>Structure gate (final pass):</strong> sonar-agent also checks that the scaffold bootstrap ran correctly. Any <code>.gitkeep</code> file, any empty directory, or a missing <code>.git</code> / <code>PROJECT-MAP.md</code> bounces to scaffold-agent to re-run <code>bootstrap-project.sh</code>.
+    </div>
+
+    <div style="margin-top:24px;">
+      <div class="pre-label">sonar-agent verdict format</div>
+      <pre><code>REVIEW: &lt;task-id&gt;
+gates: typecheck <span class="c-str">✓</span> | lint <span class="c-str">✓</span> | format <span class="c-str">✓</span> | test <span class="c-str">✓</span> (cov 84%) | sonar <span class="c-str">✓</span>
+manual: <span class="c-str">PASS</span>
+findings:
+  - [blocker] src/api/users.ts:42 — no auth guard on DELETE endpoint
+  - [nit]     src/services/user.ts:18 — could be simplified with Promise.all
+verdict: <span class="c-acc">BOUNCE</span> → auth-agent (missing auth guard on DELETE /api/users/:id)</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- SCENARIOS -->
+<section id="scenarios">
+  <div class="container">
+    <div class="eyebrow">Scenarios</div>
+    <h2>How the system handles different starting points</h2>
+
+    <div class="grid-2" style="margin-bottom:18px;">
+      <!-- NEW PROJECT -->
+      <div class="scenario">
+        <div class="scenario-head">
+          <div class="scenario-icon new">✦</div>
+          <div class="scenario-title">New project from scratch</div>
+        </div>
+        <div class="scenario-body">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">You type <code>/spec build a todo app with auth</code>. Nothing exists yet.</p>
+          <ol class="scenario-steps">
+            <li>orchestrator reads project.yaml — defaults: TS + Express + Prisma + React + Vite</li>
+            <li><strong>scaffold-agent</strong> creates <code>server/</code> + <code>client/</code> as two independent apps, runs <code>bootstrap-project.sh</code> — git init, lean .claude/, registers code-review-graph</li>
+            <li><strong>tooling-agent</strong> adds ESLint, Prettier, Husky to both apps (no git hooks if no git)</li>
+            <li><strong>docker-agent</strong> writes Dockerfile.dev + docker-compose</li>
+            <li><strong>docs-agent</strong> writes README + ARCHITECTURE</li>
+            <li><strong>db-agent</strong> creates Prisma schema (User + Todo models), runs migration</li>
+            <li><strong>api-generator-agent</strong> builds routes → controllers → services → repos for todos + auth endpoints</li>
+            <li><strong>auth-agent</strong> adds JWT middleware, bcrypt hashing, protected route guards</li>
+            <li><strong>ui-builder-agent</strong> builds TodoPage + AuthPages, wires to API via axios, Zustand store</li>
+            <li><strong>test-agent</strong> writes Vitest unit tests, Supertest integration tests, Cypress E2E; Tier-2 verification with ephemeral Postgres</li>
+            <li><strong>sonar-agent + security-agent</strong> run the final gate across both apps</li>
+            <li>pm-agent reports result, asks: commit? open PR? run it locally?</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- EXISTING PROJECT -->
+      <div class="scenario">
+        <div class="scenario-head">
+          <div class="scenario-icon adopt">⟳</div>
+          <div class="scenario-title">Existing project — adopt mode</div>
+        </div>
+        <div class="scenario-body">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">You point Claude Code at a repo with no <code>.claude/</code>. The SessionStart hook detects this.</p>
+          <ol class="scenario-steps">
+            <li><strong>context-mapper</strong> detects the real stack from manifests — <code>package.json</code>, <code>go.mod</code>, <code>schema.prisma</code>, framework configs. Never imposes defaults.</li>
+            <li>Writes <code>.agentic/project.yaml</code> from what actually EXISTS in the codebase — conventions, paths, libraries all come from the real code</li>
+            <li>Builds <code>.agentic/PROJECT-MAP.md</code> — stack, layout, module graph, entry points, data model, API surface, conventions, "where to change X"</li>
+            <li>Builds the <code>code-review-graph</code> MCP (if git-tracked) — Tree-sitter dependency graph enabling blast-radius queries</li>
+            <li>Source files are NEVER touched — context-mapper indexes, never refactors</li>
+            <li>From here, all agents scope changes using <code>get_impact_radius</code> before reading any files — the ≈82× token reduction kicks in</li>
+            <li>Normal /spec → /plan → /implement workflow proceeds, but tasks are scoped only to the files the graph reports as affected</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- ADD FEATURE TO EXISTING APP -->
+      <div class="scenario">
+        <div class="scenario-head">
+          <div class="scenario-icon new">+</div>
+          <div class="scenario-title">Adding a feature to an existing built app</div>
+        </div>
+        <div class="scenario-body">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">The app is already running. You type <code>/spec add comments to posts</code>.</p>
+          <ol class="scenario-steps">
+            <li>orchestrator calls <code>get_impact_radius</code> on the graph — finds which files a "comments" feature will touch</li>
+            <li>Decomposition is scoped to only those files — no T0/T0b/T0c/T0d (scaffold/tooling/docker/docs already done)</li>
+            <li>Tasks written: T1 (Comment model → db-agent), T2 (POST/GET /api/posts/:id/comments → api-generator-agent), T3 (auth guard if required → auth-agent), T4 (comment UI → ui-builder-agent), T5 (tests → test-agent)</li>
+            <li>Per-task gates run on each. Final gate runs once at the end.</li>
+            <li>STATE.md is updated with the new tasks; prior done tasks remain</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- DIRECT RUN -->
+      <div class="scenario">
+        <div class="scenario-head">
+          <div class="scenario-icon adopt">⚡</div>
+          <div class="scenario-title">One-off targeted fix — /run</div>
+        </div>
+        <div class="scenario-body">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">You just need to fix one thing without a full spec/plan cycle.</p>
+          <ol class="scenario-steps">
+            <li>Type <code>/run agent:api-generator-agent add rate limiting to POST /api/auth/login</code></li>
+            <li>The named agent is dispatched directly with that instruction — it loads its own skills (api-creation, ts-strict)</li>
+            <li>No orchestrator, no STATE.md task, no spec file — but the gate still runs</li>
+            <li>sonar-agent runs post-change-review on the output; security-agent scans if auth was touched</li>
+            <li>DONE → agent reports files changed. BOUNCE → agent fixes and sonar re-reviews.</li>
+            <li>If the fix spans multiple agents (e.g. "add rate limiting + update docs + add tests"), /run recommends using the full /spec → /plan flow instead</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECRETS POLICY -->
+    <div class="callout" style="margin-top:18px;">
+      <strong>Secrets policy — always:</strong> Generate <code>.env.example</code> (keys only, no values) per app. Never read or write a real <code>.env</code> — it's blocked by a PreToolUse hook in <code>settings.json</code>. Never print secrets, tokens, or PII in code or logs. Real <code>.env</code> files are excluded from all code-review-graph operations.
+    </div>
+  </div>
+</section>
+
+<!-- STACK & CONVENTIONS -->
+<section id="stack">
+  <div class="container">
+    <div class="eyebrow">Stack &amp; Conventions</div>
+    <h2>Defaults and how to override them</h2>
+    <p style="color:var(--text-muted);max-width:640px;margin-bottom:24px;font-size:14px;"><strong style="color:var(--text)">Stack precedence: prompt wins.</strong> If your prompt or spec names a stack (framework, language, database), that's what gets used. Otherwise the manifest defaults below apply.</p>
+
+    <div style="overflow-x:auto;margin-bottom:24px;">
+      <table class="stack-table">
+        <thead>
+          <tr><th>Config key</th><th>Default value</th><th>Notes / override</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="st-key">language</td><td class="st-val">typescript</td><td class="st-note">TypeScript everywhere. Strict mode on: no <code>any</code>, no unchecked casts.</td></tr>
+          <tr><td class="st-key">runtime</td><td class="st-val">node ≥ 20</td><td class="st-note">ESM preferred. Override by naming Go/Python/etc in the prompt.</td></tr>
+          <tr><td class="st-key">backend</td><td class="st-val">express</td><td class="st-note">REST API with routes → controllers → services → repositories layers.</td></tr>
+          <tr><td class="st-key">frontend</td><td class="st-val">react + vite</td><td class="st-note">React 18 SPA. Ask for Next.js in the prompt to get a full-stack Next.js app instead.</td></tr>
+          <tr><td class="st-key">api_style</td><td class="st-val">rest</td><td class="st-note">tRPC only if explicitly requested in the prompt.</td></tr>
+          <tr><td class="st-key">orm</td><td class="st-val">prisma</td><td class="st-note">Drizzle if the project already uses it (detect from package.json).</td></tr>
+          <tr><td class="st-key">database</td><td class="st-val">postgresql</td><td class="st-note">SQLite accepted for prototypes if named in the prompt.</td></tr>
+          <tr><td class="st-key">styling</td><td class="st-val">tailwind</td><td class="st-note">MUI components also included by default for complex UI.</td></tr>
+          <tr><td class="st-key">layout</td><td class="st-val">independent</td><td class="st-note">client/ and server/ are separately deployable. No shared/ package, no root workspace. Only add shared/ if the prompt explicitly asks.</td></tr>
+          <tr><td class="st-key">package_manager</td><td class="st-val">npm</td><td class="st-note">—</td></tr>
+          <tr><td class="st-key">test_runner</td><td class="st-val">vitest</td><td class="st-note">Supertest for API integration, Cypress for E2E.</td></tr>
+          <tr><td class="st-key">coverage_min</td><td class="st-val">80%</td><td class="st-note">Enforced by sonar-agent on both apps.</td></tr>
+          <tr><td class="st-key">lint</td><td class="st-val">eslint</td><td class="st-note"><code>--max-warnings=0</code>. Runs only in the final gate pass.</td></tr>
+          <tr><td class="st-key">format</td><td class="st-val">prettier</td><td class="st-note">Runs after lint in the final pass.</td></tr>
+          <tr><td class="st-key">git_hooks</td><td class="st-val">husky</td><td class="st-note">pre-commit (lint-staged) + commit-msg (commitlint). Skipped if no git repo.</td></tr>
+          <tr><td class="st-key">commits</td><td class="st-val">commitlint</td><td class="st-note">Conventional Commits: feat:, fix:, chore:, docs:, refactor:, test:, ci:</td></tr>
+          <tr><td class="st-key">deploy target</td><td class="st-val">vercel</td><td class="st-note">GitHub Actions for CI. Preview + production environments.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3 style="margin-bottom:16px;">Conventions (enforced across all agents)</h3>
+    <div class="grid-2">
+      <div>
+        <h4>Naming</h4>
+        <ul style="list-style:none;padding:0;margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+          <li style="font-size:13px;color:var(--text-muted);display:flex;gap:10px;"><span style="font-family:var(--mono);color:var(--cyan);min-width:100px;">files</span>kebab-case (e.g. user-service.ts, auth-guard.ts)</li>
+          <li style="font-size:13px;color:var(--text-muted);display:flex;gap:10px;"><span style="font-family:var(--mono);color:var(--cyan);min-width:100px;">components</span>PascalCase (e.g. TodoList, AuthCard)</li>
+          <li style="font-size:13px;color:var(--text-muted);display:flex;gap:10px;"><span style="font-family:var(--mono);color:var(--cyan);min-width:100px;">functions</span>camelCase (e.g. createTodo, hashPassword)</li>
+          <li style="font-size:13px;color:var(--text-muted);display:flex;gap:10px;"><span style="font-family:var(--mono);color:var(--cyan);min-width:100px;">constants</span>SCREAMING_SNAKE_CASE</li>
+          <li style="font-size:13px;color:var(--text-muted);display:flex;gap:10px;"><span style="font-family:var(--mono);color:var(--cyan);min-width:100px;">db tables</span>snake_case (Prisma maps automatically)</li>
+          <li style="font-size:13px;color:var(--text-muted);display:flex;gap:10px;"><span style="font-family:var(--mono);color:var(--cyan);min-width:100px;">imports</span>absolute with @/ alias, no deep relative paths</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Error shape (everywhere)</h4>
+        <pre style="margin-top:8px;"><code><span class="c-cmt">// every API error response:</span>
+{
+  code: <span class="c-str">"VALIDATION_ERROR"</span>,
+  message: <span class="c-str">"Title is required"</span>,
+  details?: <span class="c-kw">unknown</span>   <span class="c-cmt">// optional</span>
+}
+
+<span class="c-cmt">// HTTP status follows the code:
+// 400 BAD_REQUEST, 401 UNAUTHORIZED
+// 403 FORBIDDEN, 404 NOT_FOUND
+// 500 INTERNAL_SERVER_ERROR</span></code></pre>
+        <div style="margin-top:12px;">
+          <h4>Validation</h4>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">All external input validated with <strong style="color:var(--text)">Zod</strong> at the boundary. Each app (client + server) owns its own Zod schemas — no shared package. This is intentional: independent deployability is worth the small duplication.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FILE STRUCTURE -->
+<section id="structure">
+  <div class="container">
+    <div class="eyebrow">File Structure</div>
+    <h2>What gets generated where</h2>
+    <p style="color:var(--text-muted);max-width:640px;margin-bottom:28px;font-size:14px;">Two independently deployable apps, no shared package, no root workspace. Dirs are created on first real file — scaffold-agent never pre-creates empty directories or <code>.gitkeep</code> files.</p>
+
+    <div class="grid-2">
+      <div>
+        <h4 style="margin-bottom:12px;">Backend — server/ (Express + TS)</h4>
+        <pre style="font-size:11.5px;"><code>server/
+├── server.ts          <span class="c-cmt"># http bootstrap (listen)</span>
+├── app.ts             <span class="c-cmt"># express app: middleware + routers</span>
+├── src/
+│   ├── routes/        <span class="c-cmt"># one router per resource</span>
+│   ├── controllers/   <span class="c-cmt"># req/res handlers</span>
+│   ├── services/      <span class="c-cmt"># business logic</span>
+│   ├── repositories/  <span class="c-cmt"># prisma data-access</span>
+│   ├── middlewares/   <span class="c-cmt"># auth/, error, validate</span>
+│   ├── validations/   <span class="c-cmt"># zod request schemas</span>
+│   ├── config/        <span class="c-cmt"># env, db client</span>
+│   ├── constants/
+│   ├── utils/
+│   ├── cron/          <span class="c-cmt"># optional — node-cron</span>
+│   ├── sockets/       <span class="c-cmt"># optional — socket.io</span>
+│   └── prisma/
+│       ├── schema.prisma
+│       ├── migrations/
+│       └── seeders/
+├── tests/             <span class="c-cmt"># supertest integration</span>
+├── package.json       <span class="c-cmt"># independent, owns deps</span>
+├── tsconfig.json      <span class="c-cmt"># strict, @/ alias</span>
+└── .env.example       <span class="c-cmt"># DATABASE_URL, PORT, etc.</span></code></pre>
+      </div>
+      <div>
+        <h4 style="margin-bottom:12px;">Frontend — client/ (React + Vite + TS)</h4>
+        <pre style="font-size:11.5px;"><code>client/
+├── index.html
+├── src/
+│   ├── main.tsx       <span class="c-cmt"># entry point</span>
+│   ├── App.tsx        <span class="c-cmt"># router + shell</span>
+│   ├── api/           <span class="c-cmt"># axios instance + services</span>
+│   ├── components/    <span class="c-cmt"># feature components</span>
+│   ├── pages/         <span class="c-cmt"># route pages</span>
+│   ├── routes/        <span class="c-cmt"># react-router config + guards</span>
+│   ├── hooks/         <span class="c-cmt"># use-*.ts</span>
+│   ├── context/       <span class="c-cmt"># React context providers</span>
+│   ├── store/         <span class="c-cmt"># zustand stores</span>
+│   ├── layout/
+│   ├── validations/   <span class="c-cmt"># form schemas (zod)</span>
+│   ├── types/         <span class="c-cmt"># client-owned API/DTO types</span>
+│   ├── utils/
+│   ├── styles/
+│   └── assets/
+│   ├── __tests__/
+│   └── cypress/e2e/
+├── package.json       <span class="c-cmt"># independent, owns deps</span>
+├── vite.config.ts
+├── tsconfig.json      <span class="c-cmt"># strict, @/ alias</span>
+└── .env.example       <span class="c-cmt"># VITE_API_URL</span></code></pre>
+      </div>
+    </div>
+
+    <div class="callout cyan" style="margin-top:18px;">
+      <strong>Lean .claude/ in generated apps:</strong> Each built app gets a minimal <code>.claude/</code> — just <code>settings.json</code>, the two hook scripts (<code>bootstrap-project.sh</code>, <code>ephemeral-db.sh</code>), and a short project-specific <code>CLAUDE.md</code>. The 15 agents, 15 skills, and 5 commands stay single-source at the workspace root and are never copied into built apps.
+    </div>
+  </div>
+</section>
+
+<!-- LIVE EXAMPLE -->
+<section id="example">
+  <div class="container">
+    <div class="eyebrow">Live Example</div>
+    <h2>todo-app — a real build trace</h2>
+    <p style="color:var(--text-muted);max-width:640px;margin-bottom:24px;font-size:14px;">This is the actual STATE.md from a real run. The prompt was: <em>"build a todo app with Prisma + Postgres, REST API, React UI, and Docker."</em> Build root: <code>./todo-app</code>. 10 tasks. 9 done, 1 deferred at user request.</p>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;">
+      <div style="padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;">
+        <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--accent);">STATE.md</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text-dim);">todo-app · build root: ./todo-app · 2026-06-18</span>
+        <span style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--green);">9 done · 1 deferred</span>
+      </div>
+
+      <!-- Header row -->
+      <div class="task-row" style="background:var(--surface-2);border-bottom:2px solid var(--border);">
+        <div class="task-id" style="font-size:10px;color:var(--text-dim);">ID</div>
+        <div class="task-desc" style="font-family:var(--mono);font-size:10px;color:var(--text-dim);letter-spacing:.06em;text-transform:uppercase;">Task</div>
+        <div class="task-agent" style="font-size:10px;color:var(--text-dim);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;">Agent</div>
+        <div class="task-status" style="font-size:10px;color:var(--text-dim);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;">Status</div>
+      </div>
+
+      <div class="task-row">
+        <div class="task-id">T1</div>
+        <div class="task-desc">Scaffold independent server/ (Express+TS) and client/ (React+Vite+TS) apps — package.json, tsconfig (strict), entry files, scripts, @/ alias</div>
+        <div class="task-agent">scaffold-agent</div>
+        <div class="task-status status-done">✓ done</div>
+      </div>
+      <div class="task-row">
+        <div class="task-id">T2</div>
+        <div class="task-desc">Dev tooling: ESLint + Prettier + EditorConfig for both apps</div>
+        <div class="task-agent">tooling-agent</div>
+        <div class="task-status status-done">✓ done</div>
+      </div>
+      <div class="task-row">
+        <div class="task-id">T3</div>
+        <div class="task-desc">Prisma + Postgres: Todo model (id, title, completed, createdAt, updatedAt, index on createdAt), initial migration, seed</div>
+        <div class="task-agent">db-agent</div>
+        <div class="task-status status-done">✓ done</div>
+      </div>
+      <div class="task-row">
+        <div class="task-id">T4</div>
+        <div class="task-desc">REST CRUD API for todos: routes → controllers → services → repos, zod validation, error middleware, /api/health</div>
+        <div class="task-agent">api-generator-agent</div>
+        <div class="task-status status-done">✓ done</div>
+      </div>
+      <div class="task-row">
+        <div class="task-id">T5</div>
+        <div class="task-desc">React UI: TodoPage + TodoForm/TodoList/TodoItem, axios client + todo service, loading/error/empty/success states, Tailwind</div>
+        <div class="task-agent">ui-builder-agent</div>
+        <div class="task-status status-done">✓ done</div>
+      </div>
+      <div class="task-row">
+        <div class="task-id">T6</div>
+        <div class="task-desc">Tier-1 tests: Vitest unit (services) + Supertest API integration covering happy/edge cases; component tests for UI</div>
+        <div class="task-agent">test-agent</div>
+        <div class="task-status status-done">✓ done</div>
+      </div>
+      <div class="task-row">
+        <div class="task-id">T7</div>
+        <div class="task-desc">Tier-2 verification: boot server against ephemeral Postgres, run a real CRUD request end-to-end</div>
+        <div class="task-agent">test-agent</div>
+        <div class="task-status status-deferred">⋯ deferred</div>
+      </div>
+      <div class="task-row">
+        <div class="task-id">T8</div>
+        <div class="task-desc">Docker: Dockerfile(.dev) per app + docker-compose (server, client, postgres), .dockerignore, healthcheck</div>
+        <div class="task-agent">docker-agent</div>
+        <div class="task-status status-done">✓ done</div>
+      </div>
+      <div class="task-row">
+        <div class="task-id">T9</div>
+        <div class="task-desc">Docs: README (setup/run), ARCHITECTURE, .env.example per app</div>
+        <div class="task-agent">docs-agent</div>
+        <div class="task-status status-done">✓ done</div>
+      </div>
+      <div class="task-row">
+        <div class="task-id">T10</div>
+        <div class="task-desc">Final gate: lint → format → tsc → test:coverage → sonar → npm audit across FE+BE</div>
+        <div class="task-agent">sonar-agent + security-agent</div>
+        <div class="task-status status-done">✓ done</div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;display:flex;gap:14px;flex-wrap:wrap;">
+      <div class="card" style="flex:1;min-width:200px;">
+        <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--green);">99% / 100%</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">server / client test coverage</div>
+      </div>
+      <div class="card" style="flex:1;min-width:200px;">
+        <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--cyan);">10 tasks</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">9 done · 1 deferred at user request</div>
+      </div>
+      <div class="card" style="flex:1;min-width:200px;">
+        <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent);">T7 deferred</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">Server booted on ephemeral Postgres before skip. Run: <code>npm --prefix server run verify</code></div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <div class="pre-label">Dependency graph for this run</div>
+      <pre><code>T1 ─┬─ T2
+    ├─ T3 ── T4 ─┬─ T6 ── T10
+    │            ├─ T7 ──┘
+    │            ├─ T8
+    │            └─ T9
+    └─ T5 ───────┴──(T6, T8, T9)
+
+Build sequence: T1 → (T2 ∥ T3 ∥ T5) → T4 → (T6 ∥ T7 ∥ T8 ∥ T9) → T10</code></pre>
+    </div>
+
+    <div class="callout cyan" style="margin-top:16px;">
+      <strong>Three apps have been built with this system:</strong> <code>todo-app/</code> (Todo CRUD, Docker, docs), <code>notes-app/</code> (Notes CRUD, complete), and <code>auth-app/</code> (JWT auth — register/login/me/logout, bcrypt, Zustand auth store, protected routes). Each is a separate git-tracked project with its own code-review-graph.
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">agentic-system</div>
+  <div class="footer-meta">
+    15 agents · 15 skills · 5 commands<br>
+    Node.js + TypeScript · Express · Prisma · PostgreSQL · React · Vite<br>
+    Updated: 2026-06-23
+  </div>
+</footer>
+
+</body>
+</html>

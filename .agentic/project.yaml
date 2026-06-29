@@ -1,0 +1,218 @@
+# .agentic/project.yaml
+# Project manifest — the single source of stack truth.
+# CLAUDE.md loads this on every session. Agents and skills read it to stay
+# consistent. Change a value here and the whole system follows.
+
+project:
+  name: agentic-system
+  description: Spec-driven agentic build system running inside Claude Code.
+  owner: brijalk@solguruz.com
+
+# WHERE generated application code is written.
+# Everything under `paths` (api, db, components, tests, …) resolves UNDER this root.
+# The agentic control plane — .claude/, .agentic/, STATE.md, specs/ — always stays next
+# to this manifest; only the built app moves. Set this to build into ANY folder:
+build:
+  root:
+    . # default target. Name a subfolder in the prompt (e.g. "build it in ./my-app")
+    # to override per run. "." = build into this repo (next to .claude/).
+    # Examples — point it anywhere:
+    #   root: ../my-app                 # relative to this manifest
+    #   root: ./apps/web                # a subfolder / monorepo package
+    #   root: /home/sg/projects/store   # an absolute path
+    # Created if missing. Code paths below are joined onto it.
+
+# PROJECT CONTEXT — whole-project understanding, cheaply. Built/maintained automatically by
+# context-mapper (no user command). Hybrid: a structural graph + a lightweight orientation map.
+context:
+  map: .agentic/PROJECT-MAP.md # always-on orientation (stack, modules, entry points, data/API, conventions)
+  graph:
+    code-review-graph # Tree-sitter dependency graph via MCP (~82x token reduction on git repos);
+    # set to false to use the map only. Auto-built/updated by hooks.
+  auto_adopt: true # entering a project with no .claude/.agentic → detect REAL stack + build context
+  read_context_first: true # agents consult the graph/map before grepping or reading the tree
+
+# STACK PRECEDENCE: if the prompt/spec names a stack, USE THAT. Otherwise use these defaults.
+stack:
+  language: typescript # DEFAULT — TypeScript everywhere
+  runtime: node # DEFAULT — Node.js >= 20
+  package_manager: npm
+  backend: express # DEFAULT — Node.js + Express REST API (routes/controllers/services)
+  frontend: react # DEFAULT — React 18 SPA
+  bundler: vite #   built with Vite, TypeScript
+  api_style: rest # DEFAULT — REST (tRPC only if a feature/prompt asks)
+  orm: prisma # DEFAULT — Prisma ORM
+  database: postgresql # DEFAULT — PostgreSQL
+  styling: tailwind
+  layout:
+    independent # client/ and server/ are TWO INDEPENDENT, separately-deployable apps —
+    # each with its OWN package.json + .env.example + types/validation.
+    # NO shared/ folder, NO root workspace. The REST API is the contract;
+    # each side owns its own zod/types (small, intentional duplication).
+    # Use a shared package only if a prompt explicitly asks. Single Next.js app only if asked.
+
+quality:
+  typescript_strict: true # see skills/ts-strict.md
+  lint: eslint # eslint --max-warnings=0
+  format: prettier
+  git_hooks: husky # pre-commit (lint-staged) + commit-msg (commitlint) — set up by tooling-agent
+  commits: commitlint # Conventional Commits
+  test_runner: vitest # unit
+  api_test: supertest # api integration
+  e2e: cypress # end-to-end
+  coverage_min: 80 # percent — enforced by post-change-review
+  sonar: sonarqube # static-analysis scan, run by sonar-agent
+  security: npm-audit # dependency + secrets + OWASP scan, run by security-agent
+  verify: ephemeral-db # Tier-2: boot app + throwaway Postgres + real request (test-agent)
+  # Agents whose output contains NO TypeScript source. sonar-agent skips the per-task
+  # tsc+coverage gate for these — running the compiler against config/YAML/Markdown wastes
+  # 30–60s and always passes vacuously. They still get a manual review pass.
+  non_code_agents:
+    - tooling-agent # ESLint / Prettier / Husky / EditorConfig (JSON/JS config, not TS)
+    - docker-agent # Dockerfiles, docker-compose.yml (YAML, not TS)
+    - docs-agent # Markdown only (README, ARCHITECTURE, CONTRIBUTING, ADRs)
+    - deploy-agent # GitHub Actions YAML, Vercel config (no TS source)
+
+# Two gate tiers (see skills/post-change-review.md). Stop at first failure.
+# PER-TASK gate — fast, runs after each task to catch breakage early. NO lint/format here.
+per_task_gates:
+  - typecheck # npx tsc --noEmit (touched code compiles)
+  - test # npm run test:coverage (the task's area)
+
+# FINAL gate — runs ONCE at the end of /implement, across BOTH client/ and server/.
+# ESLint + Prettier run here, once — never per task.
+final_gates:
+  - lint # npm run lint -- --fix   (eslint, whole codebase, FE + BE)
+  - format # npm run format          (prettier --write, FE + BE)
+  - typecheck # npx tsc --noEmit (whole)
+  - test # npm run test:coverage (>= coverage_min)
+  - sonar # npm run sonar — ingests the coverage report
+  - security # npm audit + secrets/OWASP — run by security-agent (criticals block)
+
+deploy:
+  target: vercel
+  ci: github-actions
+  health_check: /api/health
+  environments: [preview, production]
+
+# LOGGING — structured log setup (wired by logging-agent + logging skill)
+logging:
+  library:
+    express: winston # DEFAULT — see skills/logging.md for NestJS (nestjs-pino) / Next.js (pino)
+    nestjs: nestjs-pino
+    nextjs: pino
+  level:
+    development: debug
+    production: info
+  format:
+    development: pretty # colorized, human-readable
+    production: json # structured JSON for log aggregation
+  include: # fields added to every log line
+    - requestId # UUID per request — set by request-logger middleware
+    - userId # from JWT/session when authenticated
+    - event # namespaced: resource.action (e.g. user.login)
+  mask: # never log these fields — mask before writing
+    - password
+    - passwordHash
+    - token
+    - secret
+    - apiKey
+    - authorization
+  files: # file transports (production only)
+    error: logs/error.log
+    combined: logs/combined.log
+
+# MONITORING — health checks, metrics, alerting (wired by logging-agent + monitoring skill)
+monitoring:
+  health_endpoint: /api/health # must ping DB; 200 = ok, 503 = degraded
+  metrics_enabled: false # set to true to expose GET /api/metrics (prom-client)
+  metrics_endpoint: /api/metrics
+  metrics_auth: bearer-token # require Authorization: Bearer <METRICS_AUTH_TOKEN> in prod
+  slow_query_threshold_ms: 200 # log Prisma queries slower than this as WARN
+  track_build_runs: true # pm-agent appends to METRICS.md after each /implement
+
+# CRON — scheduled job config (wired by api-generator-agent + cron-jobs skill)
+cron:
+  enabled: true
+  library:
+    express: node-cron # DEFAULT
+    nestjs: "@nestjs/schedule"
+    nextjs: vercel-cron # vercel.json crons array
+  distributed_lock: false # set to true for multi-instance deployments (adds JobLock prisma model)
+
+# Canonical paths. Agents write here; skills assume this layout.
+# All code paths below resolve UNDER build.root (e.g. <build.root>/src/server/api).
+# Exception: `specs` is control-plane — it stays next to this manifest, never under build.root.
+paths:
+  specs: specs # CONTROL PLANE (next to .claude/). /spec writes here, /plan reads latest
+  # --- Backend: Node.js + Express + TS (server/) — mirrors homecare-backend ---
+  # Layered: routes → controllers → services → repositories → prisma.
+  server_entry: server/server.ts # http bootstrap (listen)
+  server_app: server/app.ts # express app: middleware + mount routers
+  routes: server/src/routes # express routers (one per resource)
+  controllers: server/src/controllers # req/res handlers (group by domain, e.g. admin/)
+  services: server/src/services # business logic
+  repositories: server/src/repositories # prisma data-access layer
+  middlewares: server/src/middlewares # auth, error, validate, rate-limit
+  validations: server/src/validations # zod schemas (request validation)
+  server_config: server/src/config # env, db client, third-party clients
+  constants: server/src/constants
+  utils: server/src/utils
+  cron: server/src/cron # optional — node-cron jobs
+  sockets: server/src/sockets # optional — socket.io handlers
+  db_schema: server/src/prisma/schema.prisma
+  migrations: server/src/prisma/migrations
+  seeders: server/src/prisma/seeders
+  auth: server/src/middlewares/auth # auth guards live with middleware
+  tests_api: server/tests # supertest integration
+  # --- Frontend: React + Vite + TS (client/) — mirrors oncomply-admin ---
+  client_entry: client/src/main.tsx
+  app: client/src/App.tsx # app root + router provider
+  api_client: client/src/api # axios instance + per-resource service modules
+  components: client/src/components # feature components (kebab-case folders)
+  pages: client/src/pages # route pages
+  client_routes: client/src/routes # react-router-dom route config + guards
+  hooks: client/src/hooks # custom hooks (use-*.ts)
+  context: client/src/context # React context providers
+  store: client/src/store # zustand stores
+  layout: client/src/layout
+  client_validations: client/src/validations # form schemas (zod, client-owned)
+  client_types: client/src/types # client-owned API/DTO types (the REST contract)
+  client_utils: client/src/utils
+  styles: client/src/styles
+  assets: client/src/assets
+  tests_e2e: client/cypress/e2e
+  # --- Per-app env (independent deploys) ---
+  server_env_example: server/.env.example # DATABASE_URL, PORT, CORS_ORIGIN, NODE_ENV
+  client_env_example: client/.env.example # VITE_API_URL
+
+conventions:
+  imports: absolute # use @/ alias, no deep relative paths
+  naming:
+    files: kebab-case # incl. component folders (use-foo.ts, foo-bar/) — matches both repos
+    components: PascalCase
+    functions: camelCase
+    constants: SCREAMING_SNAKE_CASE
+    db_tables: snake_case
+  validation: zod # all external input validated with zod; each app owns its schemas (no shared pkg)
+  error_shape: "{ code: string; message: string; details?: unknown }"
+  commits: conventional # feat:, fix:, chore:, etc.
+
+# Default libraries (mirroring the reference repos; override per prompt).
+libraries:
+  backend:
+    [express, "@prisma/client", jsonwebtoken, bcryptjs, helmet, cors, winston]
+  frontend:
+    [
+      react,
+      react-router-dom,
+      zustand,
+      axios,
+      "@mui/material",
+      formik-or-react-hook-form,
+    ]
+
+# Reference codebases whose structure/conventions this system mirrors.
+reference:
+  backend: /home/sg/khushi/homecare/homecare-backend
+  frontend: /home/sg/khushi/homecare/oncomply-admin

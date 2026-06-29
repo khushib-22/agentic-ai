@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "code-review-graph": {
+      "command": "/home/sg/.local/crg/bin/python3",
+      "args": [
+        "-m",
+        "code_review_graph",
+        "serve"
+      ],
+      "cwd": "/home/sg/khushi/OKR-Q2-2026/agentic-system",
+      "type": "stdio"
+    }
+  }
+}
